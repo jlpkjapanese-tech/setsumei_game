@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語中上級会話クラス - 説明ゲーム</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        /* 基本設定 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans JP', Arial, Hiragino Kaku Gothic ProN, Meiryo, sans-serif;
+            line-height: 1.6; color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed; min-height: 100vh; margin: 0; padding: 0;
+        }
+        ruby { ruby-align: center; }
+        rt { font-size: 0.6em; color: #666; font-weight: 300; line-height: 1; }
+        .header {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 2rem 0; text-align: center; box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        .header-title { font-size: 2.5rem; font-weight: 700; color: #4a5568; margin-bottom: 0.5rem; }
+        .header-subtitle { font-size: 1.1rem; color: #718096; font-weight: 400; }
+        .main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        .instructions {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 2rem; margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .top-illustration { text-align: center; margin-bottom: 2rem; }
+        .conversation-text {
+            font-size: 2rem; padding: 2rem; 
+            background: rgba(255,255,255,0.8);
+            border-radius: 15px; margin: 1rem 0;
+            color: #4a5568; font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .instructions h2 {
+            font-size: 1.5rem; color: #2d3748; margin-bottom: 1rem;
+            border-bottom: 3px solid #667eea; padding-bottom: 0.5rem;
+        }
+        .instructions ul, .instructions ol { margin-left: 1.5rem; margin-bottom: 1.5rem; }
+        .instructions li { margin-bottom: 0.5rem; font-size: 1.05rem; }
+        .start-button-container { text-align: center; margin-top: 2rem; }
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+            border: none; padding: 1rem 2rem; font-size: 1.2rem; border-radius: 50px;
+            cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .start-button:hover {
+            transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        .start-button i { margin-right: 0.5rem; }
+        .game-area {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 2rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        /* チーム選択 */
+        .team-selection { text-align: center; margin-bottom: 2rem; }
+        .team-selection h2 { font-size: 1.5rem; color: #2d3748; margin-bottom: 2rem; }
+        .team-buttons { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+        .team-button {
+            background: white; border: 3px solid #e2e8f0; border-radius: 15px;
+            padding: 2rem; font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease;
+            min-width: 200px; font-family: 'Noto Sans JP', sans-serif;
+        }
+        .team-button:hover {
+            border-color: #667eea; transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        .team-button.team-a:hover {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white; border-color: #ff6b6b;
+        }
+        .team-button.team-b:hover {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white; border-color: #4ecdc4;
+        }
+        .team-button i { display: block; font-size: 2rem; margin-bottom: 0.5rem; }
+
+        /* ゲームヘッダー */
+        .game-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem; padding: 1rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+        }
+        .team-indicator { font-size: 1.2rem; font-weight: 600; }
+        .current-team {
+            padding: 0.5rem 1rem; border-radius: 25px; color: white; font-weight: 700;
+        }
+        .current-team.team-a {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+        .current-team.team-b {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        .score { font-size: 1.2rem; font-weight: 600; color: #2d3748; }
+
+        /* カードデッキ */
+        .card-deck { display: flex; justify-content: center; margin: 2rem 0; }
+        .card-back {
+            width: 200px; height: 280px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+            cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        .card-back:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+        .card-back i { font-size: 3rem; margin-bottom: 1rem; }
+        .card-back p { font-size: 1.1rem; font-weight: 500; }
+
+        /* 現在のカード */
+        .current-card {
+            max-width: 600px; margin: 2rem auto; background: white;
+            border-radius: 15px; padding: 2rem; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 3px solid #e2e8f0;
+        }
+        .card-content { text-align: center; margin-bottom: 2rem; }
+        .card-category {
+            display: inline-block; padding: 0.5rem 1rem; border-radius: 25px;
+            font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; color: white;
+        }
+        .card-category.things {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+        .card-category.jobs {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        .card-category.research {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3748;
+        }
+        .card-word {
+            font-size: 2.5rem; font-weight: 700; color: #2d3748;
+            margin-bottom: 1rem; min-height: 3rem; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .hint-button {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white; border: none; padding: 0.75rem 1.5rem;
+            border-radius: 25px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Noto Sans JP', sans-serif; margin-bottom: 1rem;
+        }
+        .hint-button:hover {
+            transform: translateY(-2px); box-shadow: 0 5px 15px rgba(25, 84, 123, 0.3);
+        }
+        .hint-area {
+            background: #f8f9fa; border-radius: 10px; padding: 1.5rem;
+            margin-top: 1rem; border-left: 4px solid #667eea; text-align: left;
+        }
+        .hint-area h4 { color: #2d3748; margin-bottom: 0.5rem; }
+        .hint-area p { color: #4a5568; line-height: 1.6; }
+
+        /* カードアクション */
+        .card-actions { display: flex; gap: 1rem; justify-content: center; }
+        .action-button {
+            flex: 1; max-width: 200px; padding: 1rem; border: none;
+            border-radius: 10px; font-size: 1.1rem; cursor: pointer;
+            transition: all 0.3s ease; font-family: 'Noto Sans JP', sans-serif;
+            font-weight: 600;
+        }
+        .action-button.correct {
+            background: linear-gradient(135deg, #10ac84 0%, #1dd1a1 100%);
+            color: white;
+        }
+        .action-button.correct:hover {
+            transform: translateY(-2px); box-shadow: 0 5px 15px rgba(16, 172, 132, 0.3);
+        }
+        .action-button.skip {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        .action-button.skip:hover {
+            transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+        .action-button i { margin-right: 0.5rem; }
+
+        /* 説明例文セクション */
+        .examples-section {
+            margin: 3rem 0; padding: 2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px; border-left: 5px solid #667eea;
+        }
+        .examples-section h3 {
+            font-size: 1.3rem; color: #2d3748; margin-bottom: 1.5rem; text-align: center;
+        }
+        .examples-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .example-category {
+            background: white; padding: 1.5rem; border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .example-category h4 {
+            font-size: 1.1rem; color: #2d3748; margin-bottom: 1rem;
+            padding-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0;
+        }
+        .example-category ul { list-style: none; margin-left: 0; }
+        .example-category li {
+            padding: 0.5rem 0; color: #4a5568; font-size: 0.95rem;
+            position: relative; padding-left: 1.5rem;
+        }
+        .example-category li::before {
+            content: "💡"; position: absolute; left: 0; font-size: 0.8rem;
+        }
+
+        /* ゲームコントロール */
+        .game-controls {
+            display: flex; gap: 1rem; justify-content: center;
+            margin-top: 2rem; flex-wrap: wrap;
+        }
+        .control-button {
+            background: white; border: 2px solid #e2e8f0; padding: 0.75rem 1.5rem;
+            border-radius: 25px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Noto Sans JP', sans-serif; color: #4a5568;
+        }
+        .control-button:hover {
+            border-color: #667eea; color: #667eea; transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        .control-button i { margin-right: 0.5rem; }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            text-align: center; padding: 1.5rem 0; margin-top: 2rem; color: #718096;
+        }
+        @media (max-width: 768px) {
+            .header-title { font-size: 2rem; }
+            .main { padding: 1rem; }
+            .instructions, .game-area { padding: 1.5rem; }
+            .team-buttons { flex-direction: column; align-items: center; }
+            .team-button { min-width: 250px; }
+            .game-header { flex-direction: column; gap: 1rem; text-align: center; }
+            .card-word { font-size: 2rem; }
+            .card-actions { flex-direction: column; }
+            .action-button { max-width: none; }
+            .examples-grid { grid-template-columns: 1fr; }
+            .game-controls { flex-direction: column; }
+            .control-button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="header-title">
+            <ruby>説明<rt>せつめい</rt></ruby>ゲーム
+        </h1>
+        <p class="header-subtitle">
+            <ruby>日本語<rt>にほんご</rt></ruby><ruby>中上級<rt>ちゅうじょうきゅう</rt></ruby><ruby>会話<rt>かいわ</rt></ruby>クラス
+        </p>
+    </header>
+
+    <main class="main">
+        <!-- ゲーム説明セクション -->
+        <section class="instructions" id="instructions">
+            <div class="top-illustration">
+                <div class="conversation-text">
+                    🗣️ 楽しく会話しよう！ 💭
+                </div>
+            </div>
+            <h2><ruby>活動<rt>かつどう</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby></h2>
+            <ul>
+                <li><ruby>見<rt>み</rt></ruby>せないカードの「もの」「<ruby>仕事<rt>しごと</rt></ruby>」「<ruby>研究<rt>けんきゅう</rt></ruby><ruby>内容<rt>ないよう</rt></ruby>」を<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>し、<ruby>相手<rt>あいて</rt></ruby>に<ruby>当<rt>あ</rt></ruby>ててもらうゲーム</li>
+                <li><ruby>説明<rt>せつめい</rt></ruby><ruby>力<rt>りょく</rt></ruby>・<ruby>語彙<rt>ごい</rt></ruby><ruby>力<rt>りょく</rt></ruby>・<ruby>表現<rt>ひょうげん</rt></ruby><ruby>力<rt>りょく</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させる</li>
+                <li><ruby>自分<rt>じぶん</rt></ruby>の<ruby>研究<rt>けんきゅう</rt></ruby><ruby>内容<rt>ないよう</rt></ruby>をわかりやすく<ruby>説明<rt>せつめい</rt></ruby>する<ruby>練習<rt>れんしゅう</rt></ruby>も<ruby>含<rt>ふく</rt></ruby>む</li>
+            </ul>
+
+            <h2>ゲームのルール</h2>
+            <ol>
+                <li>AペアとBペアに<ruby>分<rt>わ</rt></ruby>かれる</li>
+                <li>お<ruby>互<rt>たが</rt></ruby>いにカードを<ruby>見<rt>み</rt></ruby>せずに、<ruby>順番<rt>じゅんばん</rt></ruby>に1<ruby>枚<rt>まい</rt></ruby><ruby>引<rt>ひ</rt></ruby>く</li>
+                <li><ruby>相手<rt>あいて</rt></ruby>に<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>する</li>
+                <li><ruby>相手<rt>あいて</rt></ruby>は<ruby>当<rt>あ</rt></ruby>てる</li>
+                <li><ruby>正解<rt>せいかい</rt></ruby>できたら<ruby>次<rt>つぎ</rt></ruby>のカードに<ruby>進<rt>すす</rt></ruby>む</li>
+            </ol>
+
+            <div class="start-button-container">
+                <button class="start-button" onclick="startGame()">
+                    <i class="fas fa-play"></i>
+                    ゲームを<ruby>始<rt>はじ</rt></ruby>める
+                </button>
+            </div>
+        </section>
+
+        <!-- ゲーム画面 -->
+        <section class="game-area" id="gameArea" style="display: none;">
+            <!-- チーム選択 -->
+            <div class="team-selection" id="teamSelection">
+                <h2>チームを<ruby>選<rt>えら</rt></ruby>んでください</h2>
+                <div class="team-buttons">
+                    <button class="team-button team-a" onclick="selectTeam('A')">
+                        <i class="fas fa-users"></i>
+                        <span>チームA</span>
+                    </button>
+                    <button class="team-button team-b" onclick="selectTeam('B')">
+                        <i class="fas fa-users"></i>
+                        <span>チームB</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ゲーム本体 -->
+            <div class="game-main" id="gameMain" style="display: none;">
+                <div class="game-header">
+                    <div class="team-indicator">
+                        <span class="current-team" id="currentTeam">チームA</span>の<ruby>番<rt>ばん</rt></ruby>
+                    </div>
+                    <div class="score">
+                        <span>スコア: <span id="scoreCount">0</span></span>
+                    </div>
+                </div>
+
+                <!-- カードデッキ -->
+                <div class="card-deck">
+                    <div class="card-back" id="cardDeck" onclick="drawCard()">
+                        <i class="fas fa-question"></i>
+                        <p>カードを<ruby>引<rt>ひ</rt></ruby>く</p>
+                    </div>
+                </div>
+
+                <!-- 現在のカード -->
+                <div class="current-card" id="currentCard" style="display: none;">
+                    <div class="card-content">
+                        <div class="card-category" id="cardCategory"></div>
+                        <div class="card-word" id="cardWord"></div>
+                        <button class="hint-button" onclick="showHint()" id="hintButton">
+                            <i class="fas fa-lightbulb"></i>
+                            ヒント
+                        </button>
+                        <div class="hint-area" id="hintArea" style="display: none;"></div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-button correct" onclick="markCorrect()">
+                            <i class="fas fa-check"></i>
+                            <ruby>正解<rt>せいかい</rt></ruby>
+                        </button>
+                        <button class="action-button skip" onclick="skipCard()">
+                            <i class="fas fa-arrow-right"></i>
+                            スキップ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 説明例文 -->
+                <div class="examples-section">
+                    <h3><ruby>説明<rt>せつめい</rt></ruby>の<ruby>型<rt>かた</rt></ruby>・<ruby>例文<rt>れいぶん</rt></ruby>モデル</h3>
+                    <div class="examples-grid">
+                        <div class="example-category">
+                            <h4>もの</h4>
+                            <ul>
+                                <li>「〜のためのものです」</li>
+                                <li>「〜できます」</li>
+                                <li>「〜するときに<ruby>使<rt>つか</rt></ruby>います」</li>
+                            </ul>
+                        </div>
+                        <div class="example-category">
+                            <h4><ruby>仕事<rt>しごと</rt></ruby></h4>
+                            <ul>
+                                <li>「〜する<ruby>仕事<rt>しごと</rt></ruby>です」</li>
+                                <li>「〜を<ruby>担当<rt>たんとう</rt></ruby>します」</li>
+                                <li>「〜のための<ruby>専門家<rt>せんもんか</rt></ruby>です」</li>
+                            </ul>
+                        </div>
+                        <div class="example-category">
+                            <h4><ruby>研究<rt>けんきゅう</rt></ruby><ruby>内容<rt>ないよう</rt></ruby></h4>
+                            <ul>
+                                <li>「〜を<ruby>研究<rt>けんきゅう</rt></ruby>しています」</li>
+                                <li>「〜について<ruby>調<rt>しら</rt></ruby>べています」</li>
+                                <li>「<ruby>社会<rt>しゃかい</rt></ruby>に<ruby>役立<rt>やくだ</rt></ruby>つ<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えます」</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ゲームリセット -->
+                <div class="game-controls">
+                    <button class="control-button" onclick="resetGame()">
+                        <i class="fas fa-redo"></i>
+                        ゲームをリセット
+                    </button>
+                    <button class="control-button" onclick="showInstructions()">
+                        <i class="fas fa-info"></i>
+                        <ruby>説明<rt>せつめい</rt></ruby>を<ruby>見<rt>み</rt></ruby>る
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 <ruby>日本語<rt>にほんご</rt></ruby><ruby>学習<rt>がくしゅう</rt></ruby>サイト - <ruby>説明<rt>せつめい</rt></ruby>ゲーム</p>
+    </footer>
+
+    <script>
+        // カードデータベース（完全版30枚ずつ）
+        const cardData = {
+            A: {
+                things: [
+                    { word: '炊飯器', reading: 'すいはんき', hint: 'ごはんを<ruby>作<rt>つく</rt></ruby>るための<ruby>機械<rt>きかい</rt></ruby>です。<ruby>電気<rt>でんき</rt></ruby>で<ruby>温<rt>あたた</rt></ruby>めて、ごはんを<ruby>炊<rt>た</rt></ruby>くことができます。' },
+                    { word: '電子レンジ', reading: 'でんしれんじ', hint: '<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>温<rt>あたた</rt></ruby>めることができます。マイクロ<ruby>波<rt>は</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って<ruby>加熱<rt>かねつ</rt></ruby>します。' },
+                    { word: '自動販売機', reading: 'じどうはんばいき', hint: 'お<ruby>金<rt>かね</rt></ruby>を<ruby>入<rt>い</rt></ruby>れると<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>や<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>が<ruby>出<rt>で</rt></ruby>てくる<ruby>機械<rt>きかい</rt></ruby>です。<ruby>日本<rt>にっぽん</rt></ruby>にたくさんあります。' },
+                    { word: '掃除機', reading: 'そうじき', hint: '<ruby>床<rt>ゆか</rt></ruby>やじゅうたんのごみを<ruby>吸<rt>す</rt></ruby>い<ruby>取<rt>と</rt></ruby>る<ruby>機械<rt>きかい</rt></ruby>です。<ruby>家<rt>いえ</rt></ruby>をきれいにするときに<ruby>使<rt>つか</rt></ruby>います。' },
+                    { word: '3Dプリンター', reading: 'スリーディープリンター', hint: 'コンピューターのデータから<ruby>立体的<rt>りったいてき</rt></ruby>なものを<ruby>作<rt>つく</rt></ruby>る<ruby>機械<rt>きかい</rt></ruby>です。プラスチックや<ruby>金属<rt>きんぞく</rt></ruby>で<ruby>作<rt>つく</rt></ruby>ります。' },
+                    { word: 'ヘッドホン', reading: 'ヘッドホン', hint: '<ruby>頭<rt>あたま</rt></ruby>につけて<ruby>音楽<rt>おんがく</rt></ruby>や<ruby>音声<rt>おんせい</rt></ruby>を<ruby>聞<rt>き</rt></ruby>くものです。<ruby>他<rt>ほか</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>に<ruby>迷惑<rt>めいわく</rt></ruby>をかけずに<ruby>聞<rt>き</rt></ruby>けます。' },
+                    { word: 'エレベーター', reading: 'エレベーター', hint: '<ruby>高<rt>たか</rt></ruby>い<ruby>建物<rt>たてもの</rt></ruby>で<ruby>上下<rt>じょうげ</rt></ruby>に<ruby>移動<rt>いどう</rt></ruby>するための<ruby>機械<rt>きかい</rt></ruby>です。ボタンを<ruby>押<rt>お</rt></ruby>すと<ruby>希望<rt>きぼう</rt></ruby>の<ruby>階<rt>かい</rt></ruby>に<ruby>行<rt>い</rt></ruby>けます。' },
+                    { word: '体温計', reading: 'たいおんけい', hint: '<ruby>体<rt>からだ</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>を<ruby>測<rt>はか</rt></ruby>る<ruby>道具<rt>どうぐ</rt></ruby>です。<ruby>熱<rt>ねつ</rt></ruby>があるかどうか<ruby>調<rt>しら</rt></ruby>べるときに<ruby>使<rt>つか</rt></ruby>います。' },
+                    { word: 'ホワイトボード', reading: 'ホワイトボード', hint: '<ruby>白<rt>しろ</rt></ruby>い<ruby>板<rt>いた</rt></ruby>に<ruby>専用<rt>せんよう</rt></ruby>のペンで<ruby>文字<rt>もじ</rt></ruby>や<ruby>絵<rt>え</rt></ruby>を<ruby>書<rt>か</rt></ruby>きます。<ruby>消<rt>け</rt></ruby>しゴムで<ruby>簡単<rt>かんたん</rt></ruby>に<ruby>消<rt>け</rt></ruby>せます。' },
+                    { word: 'リモコン', reading: 'リモコン', hint: '<ruby>遠<rt>とお</rt></ruby>くから<ruby>機械<rt>きかい</rt></ruby>を<ruby>操作<rt>そうさ</rt></ruby>するための<ruby>道具<rt>どうぐ</rt></ruby>です。テレビやエアコンを<ruby>操作<rt>そうさ</rt></ruby>するときに<ruby>使<rt>つか</rt></ruby>います。' }
+                ],
+                jobs: [
+                    { word: '医者', reading: 'いしゃ', hint: '<ruby>病気<rt>びょうき</rt></ruby>やけがを<ruby>治<rt>なお</rt></ruby>す<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>患者<rt>かんじゃ</rt></ruby>さんを<ruby>診察<rt>しんさつ</rt></ruby>して、<ruby>薬<rt>くすり</rt></ruby>や<ruby>治療<rt>ちりょう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めます。' },
+                    { word: '教師', reading: 'きょうし', hint: '<ruby>生徒<rt>せいと</rt></ruby>に<ruby>勉強<rt>べんきょう</rt></ruby>を<ruby>教<rt>おし</rt></ruby>える<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>授業<rt>じゅぎょう</rt></ruby>をしたり、<ruby>成績<rt>せいせき</rt></ruby>をつけたりします。' },
+                    { word: 'プログラマー', reading: 'プログラマー', hint: 'コンピューターのソフトウェアを<ruby>作<rt>つく</rt></ruby>る<ruby>仕事<rt>しごと</rt></ruby>です。コードを<ruby>書<rt>か</rt></ruby>いてアプリやシステムを<ruby>開発<rt>かいはつ</rt></ruby>します。' },
+                    { word: '料理人', reading: 'りょうりにん', hint: 'おいしい<ruby>料理<rt>りょうり</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>仕事<rt>しごと</rt></ruby>です。レストランやホテルで<ruby>働<rt>はたら</rt></ruby>くことが<ruby>多<rt>おお</rt></ruby>いです。' },
+                    { word: '看護師', reading: 'かんごし', hint: '<ruby>病院<rt>びょういん</rt></ruby>で<ruby>患者<rt>かんじゃ</rt></ruby>さんのお<ruby>世話<rt>せわ</rt></ruby>をする<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>医者<rt>いしゃ</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>治療<rt>ちりょう</rt></ruby>を<ruby>手伝<rt>てつだ</rt></ruby>います。' },
+                    { word: '警察官', reading: 'けいさつかん', hint: '<ruby>街<rt>まち</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>事件<rt>じけん</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きたときに<ruby>対応<rt>たいおう</rt></ruby>します。' },
+                    { word: '美容師', reading: 'びようし', hint: '<ruby>髪<rt>かみ</rt></ruby>を<ruby>切<rt>き</rt></ruby>ったり、セットしたりする<ruby>仕事<rt>しごと</rt></ruby>です。お<ruby>客<rt>きゃく</rt></ruby>さんを<ruby>美<rt>うつく</rt></ruby>しくする<ruby>専門家<rt>せんもんか</rt></ruby>です。' },
+                    { word: '記者', reading: 'きしゃ', hint: 'ニュースを<ruby>取材<rt>しゅざい</rt></ruby>して<ruby>記事<rt>きじ</rt></ruby>を<ruby>書<rt>か</rt></ruby>く<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>新聞<rt>しんぶん</rt></ruby>やテレビで<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えます。' },
+                    { word: '建築士', reading: 'けんちくし', hint: '<ruby>建物<rt>たてもの</rt></ruby>を<ruby>設計<rt>せっけい</rt></ruby>する<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>家<rt>いえ</rt></ruby>やビルなどの<ruby>図面<rt>ずめん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ります。' },
+                    { word: '通訳・翻訳者', reading: 'つうやく・ほんやくしゃ', hint: '<ruby>異<rt>こと</rt></ruby>なる<ruby>言語<rt>げんご</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>で<ruby>意味<rt>いみ</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>える<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>国際<rt>こくさい</rt></ruby><ruby>会議<rt>かいぎ</rt></ruby>や<ruby>文書<rt>ぶんしょ</rt></ruby>の<ruby>翻訳<rt>ほんやく</rt></ruby>をします。' }
+                ],
+                research: [
+                    { word: '日本語教育', reading: 'にほんごきょういく', hint: '<ruby>外国人<rt>がいこくじん</rt></ruby>に<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>教<rt>おし</rt></ruby>える<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。どうやったら<ruby>効率<rt>こうりつ</rt></ruby>よく<ruby>日本語<rt>にほんご</rt></ruby>が<ruby>身<rt>み</rt></ruby>につくか<ruby>調<rt>しら</rt></ruby>べています。' },
+                    { word: '地方創生', reading: 'ちほうそうせい', hint: '<ruby>地域<rt>ちいき</rt></ruby>を<ruby>活性化<rt>かっせいか</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>人口<rt>じんこう</rt></ruby><ruby>減少<rt>げんしょう</rt></ruby>や<ruby>経済<rt>けいざい</rt></ruby><ruby>発展<rt>はってん</rt></ruby>について<ruby>考<rt>かんが</rt></ruby>えます。' },
+                    { word: '人工知能の研究', reading: 'じんこうちのうのけんきゅう', hint: 'AIの<ruby>技術<rt>ぎじゅつ</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。コンピューターに<ruby>人間<rt>にんげん</rt></ruby>のような<ruby>思考<rt>しこう</rt></ruby>をさせる<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>開発<rt>かいはつ</rt></ruby>します。' },
+                    { word: '環境問題', reading: 'かんきょうもんだい', hint: '<ruby>地球<rt>ちきゅう</rt></ruby><ruby>温暖化<rt>おんだんか</rt></ruby>やごみ<ruby>問題<rt>もんだい</rt></ruby>について<ruby>調<rt>しら</rt></ruby>べています。<ruby>社会<rt>しゃかい</rt></ruby>に<ruby>役立<rt>やくだ</rt></ruby>つ<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えます。' },
+                    { word: '国際関係', reading: 'こくさいかんけい', hint: '<ruby>国<rt>くに</rt></ruby>と<ruby>国<rt>くに</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>平和<rt>へいわ</rt></ruby>や<ruby>貿易<rt>ぼうえき</rt></ruby>、<ruby>外交<rt>がいこう</rt></ruby>について<ruby>分析<rt>ぶんせき</rt></ruby>します。' },
+                    { word: '日本文学', reading: 'にほんぶんがく', hint: '<ruby>日本<rt>にほん</rt></ruby>の<ruby>小説<rt>しょうせつ</rt></ruby>や<ruby>詩<rt>し</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>文化<rt>ぶんか</rt></ruby>や<ruby>歴史<rt>れきし</rt></ruby>との<ruby>関係<rt>かんけい</rt></ruby>を<ruby>分析<rt>ぶんせき</rt></ruby>します。' },
+                    { word: '教育方法', reading: 'きょういくほうほう', hint: '<ruby>効果的<rt>こうかてき</rt></ruby>な<ruby>授業<rt>じゅぎょう</rt></ruby>のデザインを<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>学生<rt>がくせい</rt></ruby>がよく<ruby>理解<rt>りかい</rt></ruby>できる<ruby>教<rt>おし</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>開発<rt>かいはつ</rt></ruby>します。' },
+                    { word: '健康科学', reading: 'けんこうかがく', hint: '<ruby>人々<rt>ひとびと</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>病気<rt>びょうき</rt></ruby>の<ruby>予防<rt>よぼう</rt></ruby>や<ruby>健康<rt>けんこう</rt></ruby><ruby>増進<rt>ぞうしん</rt></ruby>について<ruby>調<rt>しら</rt></ruby>べます。' },
+                    { word: '歴史学', reading: 'れきしがく', hint: '<ruby>過去<rt>かこ</rt></ruby>の<ruby>出来事<rt>できごと</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>古<rt>ふる</rt></ruby>い<ruby>文書<rt>ぶんしょ</rt></ruby>や<ruby>遺跡<rt>いせき</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べて<ruby>歴史<rt>れきし</rt></ruby>を<ruby>明<rt>あき</rt></ruby>らかにします。' },
+                    { word: 'ロボット工学', reading: 'ロボットこうがく', hint: 'ロボットの<ruby>技術<rt>ぎじゅつ</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>人間<rt>にんげん</rt></ruby>の<ruby>代<rt>か</rt></ruby>わりに<ruby>働<rt>はたら</rt></ruby>けるロボットを<ruby>開発<rt>かいはつ</rt></ruby>します。' }
+                ]
+            },
+            B: {
+                things: [
+                    { word: '冷蔵庫', reading: 'れいぞうこ', hint: '<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>や<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>を<ruby>冷<rt>つめ</rt></ruby>たく<ruby>保存<rt>ほぞん</rt></ruby>する<ruby>機械<rt>きかい</rt></ruby>です。<ruby>食材<rt>しょくざい</rt></ruby>を<ruby>新鮮<rt>しんせん</rt></ruby>に<ruby>保<rt>たも</rt></ruby>つことができます。' },
+                    { word: 'トースター', reading: 'トースター', hint: 'パンを<ruby>焼<rt>や</rt></ruby>く<ruby>小<rt>ちい</rt></ruby>さな<ruby>機械<rt>きかい</rt></ruby>です。<ruby>朝食<rt>ちょうしょく</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るときによく<ruby>使<rt>つか</rt></ruby>います。' },
+                    { word: 'コピー機', reading: 'コピーき', hint: '<ruby>紙<rt>かみ</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてある<ruby>文字<rt>もじ</rt></ruby>や<ruby>絵<rt>え</rt></ruby>を<ruby>同<rt>おな</rt></ruby>じように<ruby>複製<rt>ふくせい</rt></ruby>する<ruby>機械<rt>きかい</rt></ruby>です。オフィスでよく<ruby>使<rt>つか</rt></ruby>われます。' },
+                    { word: '洗濯機', reading: 'せんたくき', hint: '<ruby>衣類<rt>いるい</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>う<ruby>機械<rt>きかい</rt></ruby>です。<ruby>水<rt>みず</rt></ruby>と<ruby>洗剤<rt>せんざい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って<ruby>汚<rt>よご</rt></ruby>れを<ruby>落<rt>お</rt></ruby>とします。' },
+                    { word: 'ドローン', reading: 'ドローン', hint: '<ruby>空<rt>そら</rt></ruby>を<ruby>飛<rt>と</rt></ruby>ぶ<ruby>小<rt>ちい</rt></ruby>さな<ruby>機械<rt>きかい</rt></ruby>です。カメラがついていて、<ruby>上<rt>うえ</rt></ruby>から<ruby>景色<rt>けしき</rt></ruby>を<ruby>撮影<rt>さつえい</rt></ruby>できます。' },
+                    { word: 'スマートフォン', reading: 'スマートフォン', hint: '<ruby>電話<rt>でんわ</rt></ruby>だけでなく、インターネットやアプリも<ruby>使<rt>つか</rt></ruby>える<ruby>小<rt>ちい</rt></ruby>さなコンピューターです。' },
+                    { word: 'エスカレーター', reading: 'エスカレーター', hint: '<ruby>動<rt>うご</rt></ruby>く<ruby>階段<rt>かいだん</rt></ruby>です。<ruby>立<rt>た</rt></ruby>っているだけで<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>階<rt>かい</rt></ruby>に<ruby>移動<rt>いどう</rt></ruby>できます。' },
+                    { word: '血圧計', reading: 'けつあつけい', hint: '<ruby>血圧<rt>けつあつ</rt></ruby>を<ruby>測<rt>はか</rt></ruby>る<ruby>機械<rt>きかい</rt></ruby>です。<ruby>健康<rt>けんこう</rt></ruby>チェックのために<ruby>使<rt>つか</rt></ruby>います。' },
+                    { word: 'プロジェクター', reading: 'プロジェクター', hint: 'コンピューターの<ruby>画面<rt>がめん</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きな<ruby>壁<rt>かべ</rt></ruby>やスクリーンに<ruby>映<rt>うつ</rt></ruby>す<ruby>機械<rt>きかい</rt></ruby>です。プレゼンテーションで<ruby>使<rt>つか</rt></ruby>います。' },
+                    { word: 'キーボード', reading: 'キーボード', hint: 'コンピューターに<ruby>文字<rt>もじ</rt></ruby>を<ruby>入力<rt>にゅうりょく</rt></ruby>するための<ruby>道具<rt>どうぐ</rt></ruby>です。たくさんのボタンがついています。' }
+                ],
+                jobs: [
+                    { word: '歯医者', reading: 'はいしゃ', hint: '<ruby>歯<rt>は</rt></ruby>の<ruby>治療<rt>ちりょう</rt></ruby>をする<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>虫歯<rt>むしば</rt></ruby>を<ruby>治<rt>なお</rt></ruby>したり、<ruby>歯<rt>は</rt></ruby>をきれいにしたりします。' },
+                    { word: '学者', reading: 'がくしゃ', hint: '<ruby>大学<rt>だいがく</rt></ruby>で<ruby>研究<rt>けんきゅう</rt></ruby>をする<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>新<rt>あたら</rt></ruby>しい<ruby>知識<rt>ちしき</rt></ruby>を<ruby>発見<rt>はっけん</rt></ruby>して、<ruby>論文<rt>ろんぶん</rt></ruby>を<ruby>書<rt>か</rt></ruby>きます。' },
+                    { word: 'デザイナー', reading: 'デザイナー', hint: '<ruby>美<rt>うつく</rt></ruby>しいものや<ruby>使<rt>つか</rt></ruby>いやすいものを<ruby>設計<rt>せっけい</rt></ruby>する<ruby>仕事<rt>しごと</rt></ruby>です。ポスターや<ruby>商品<rt>しょうひん</rt></ruby>をデザインします。' },
+                    { word: 'パティシエ', reading: 'パティシエ', hint: 'ケーキやお<ruby>菓子<rt>かし</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>専門家<rt>せんもんか</rt></ruby>です。<ruby>美<rt>うつく</rt></ruby>しくて<ruby>美味<rt>おい</rt></ruby>しいスイーツを<ruby>作<rt>つく</rt></ruby>ります。' },
+                    { word: '薬剤師', reading: 'やくざいし', hint: '<ruby>薬<rt>くすり</rt></ruby>について<ruby>詳<rt>くわ</rt></ruby>しい<ruby>専門家<rt>せんもんか</rt></ruby>です。<ruby>病院<rt>びょういん</rt></ruby>や<ruby>薬局<rt>やっきょく</rt></ruby>で<ruby>薬<rt>くすり</rt></ruby>を<ruby>調合<rt>ちょうごう</rt></ruby>したり、<ruby>説明<rt>せつめい</rt></ruby>したりします。' },
+                    { word: '消防士', reading: 'しょうぼうし', hint: '<ruby>火事<rt>かじ</rt></ruby>を<ruby>消<rt>け</rt></ruby>したり、<ruby>人<rt>ひと</rt></ruby>を<ruby>助<rt>たす</rt></ruby>けたりする<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>危険<rt>きけん</rt></ruby>な<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>命<rt>いのち</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>仕事<rt>しごと</rt></ruby>をします。' },
+                    { word: 'ネイリスト', reading: 'ネイリスト', hint: '<ruby>爪<rt>つめ</rt></ruby>を<ruby>美<rt>うつく</rt></ruby>しく<ruby>飾<rt>かざ</rt></ruby>る<ruby>専門家<rt>せんもんか</rt></ruby>です。お<ruby>客<rt>きゃく</rt></ruby>さんの<ruby>爪<rt>つめ</rt></ruby>にアートを<ruby>描<rt>か</rt></ruby>いたり、<ruby>手入<rt>てい</rt></ruby>れをしたりします。' },
+                    { word: '編集者', reading: 'へんしゅうしゃ', hint: '<ruby>本<rt>ほん</rt></ruby>や<ruby>雑誌<rt>ざっし</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>仕事<rt>しごと</rt></ruby>です。<ruby>文章<rt>ぶんしょう</rt></ruby>を<ruby>直<rt>なお</rt></ruby>したり、レイアウトを<ruby>決<rt>き</rt></ruby>めたりします。' },
+                    { word: '土木技師', reading: 'どぼくぎし', hint: '<ruby>道路<rt>どうろ</rt></ruby>や<ruby>橋<rt>はし</rt></ruby>、ダムなどを<ruby>設計<rt>せっけい</rt></ruby>・<ruby>建設<rt>けんせつ</rt></ruby>する<ruby>仕事<rt>しごと</rt></ruby>です。インフラを<ruby>作<rt>つく</rt></ruby>る<ruby>専門家<rt>せんもんか</rt></ruby>です。' },
+                    { word: 'ガイド', reading: 'ガイド', hint: '<ruby>観光地<rt>かんこうち</rt></ruby>で<ruby>旅行者<rt>りょこうしゃ</rt></ruby>に<ruby>説明<rt>せつめい</rt></ruby>する<ruby>仕事<rt>しごと</rt></ruby>です。その<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>歴史<rt>れきし</rt></ruby>や<ruby>文化<rt>ぶんか</rt></ruby>を<ruby>紹介<rt>しょうかい</rt></ruby>します。' }
+                ],
+                research: [
+                    { word: '社会心理学', reading: 'しゃかいしんりがく', hint: '<ruby>人間<rt>にんげん</rt></ruby>の<ruby>心理<rt>しんり</rt></ruby>を<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>研究<rt>けんきゅう</rt></ruby>しています。グループの<ruby>中<rt>なか</rt></ruby>での<ruby>人<rt>ひと</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>を<ruby>分析<rt>ぶんせき</rt></ruby>します。' },
+                    { word: '経済学', reading: 'けいざいがく', hint: 'お<ruby>金<rt>かね</rt></ruby>や<ruby>経済<rt>けいざい</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>みを<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>市場<rt>しじょう</rt></ruby>や<ruby>貿易<rt>ぼうえき</rt></ruby>、<ruby>投資<rt>とうし</rt></ruby>について<ruby>分析<rt>ぶんせき</rt></ruby>します。' },
+                    { word: '文化比較', reading: 'ぶんかひかく', hint: '<ruby>異<rt>こと</rt></ruby>なる<ruby>文化<rt>ぶんか</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いや<ruby>共通<rt>きょうつう</rt></ruby><ruby>点<rt>てん</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>国際<rt>こくさい</rt></ruby><ruby>理解<rt>りかい</rt></ruby>を<ruby>深<rt>ふか</rt></ruby>める<ruby>研究<rt>けんきゅう</rt></ruby>をします。' },
+                    { word: '言語習得', reading: 'げんごしゅうとく', hint: '<ruby>外国語<rt>がいこくご</rt></ruby>をどうやって<ruby>身<rt>み</rt></ruby>につけるか<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>効果的<rt>こうかてき</rt></ruby>な<ruby>学習<rt>がくしゅう</rt></ruby><ruby>方法<rt>ほうほう</rt></ruby>を<ruby>開発<rt>かいはつ</rt></ruby>します。' },
+                    { word: '気候変動', reading: 'きこうへんどう', hint: '<ruby>地球<rt>ちきゅう</rt></ruby>の<ruby>気候<rt>きこう</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>温暖化<rt>おんだんか</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>や<ruby>対策<rt>たいさく</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べます。' },
+                    { word: 'データサイエンス', reading: 'データサイエンス', hint: 'コンピューターで<ruby>大量<rt>たいりょう</rt></ruby>のデータを<ruby>分析<rt>ぶんせき</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。' },
+                    { word: '観光学', reading: 'かんこうがく', hint: '<ruby>観光業<rt>かんこうぎょう</rt></ruby>や<ruby>旅行<rt>りょこう</rt></ruby>について<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>地域<rt>ちいき</rt></ruby>の<ruby>魅力<rt>みりょく</rt></ruby>を<ruby>活<rt>い</rt></ruby>かした<ruby>観光<rt>かんこう</rt></ruby><ruby>開発<rt>かいはつ</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えます。' },
+                    { word: '音楽学', reading: 'おんがくがく', hint: '<ruby>音楽<rt>おんがく</rt></ruby>の<ruby>歴史<rt>れきし</rt></ruby>や<ruby>理論<rt>りろん</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>作曲家<rt>さくきょくか</rt></ruby>や<ruby>楽器<rt>がっき</rt></ruby>について<ruby>深<rt>ふか</rt></ruby>く<ruby>分析<rt>ぶんせき</rt></ruby>します。' },
+                    { word: 'メディア研究', reading: 'メディアけんきゅう', hint: 'テレビやインターネットなどのメディアが<ruby>社会<rt>しゃかい</rt></ruby>に<ruby>与<rt>あた</rt></ruby>える<ruby>影響<rt>えいきょう</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。' },
+                    { word: '生物学', reading: 'せいぶつがく', hint: '<ruby>生<rt>い</rt></ruby>きものの<ruby>生態<rt>せいたい</rt></ruby>や<ruby>進化<rt>しんか</rt></ruby>を<ruby>研究<rt>けんきゅう</rt></ruby>しています。<ruby>動物<rt>どうぶつ</rt></ruby>や<ruby>植物<rt>しょくぶつ</rt></ruby>の<ruby>生命<rt>せいめい</rt></ruby><ruby>現象<rt>げんしょう</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べます。' }
+                ]
+            }
+        };
+
+        // ゲーム状態管理
+        let gameState = {
+            currentTeam: null,
+            currentCard: null,
+            score: 0,
+            usedCards: [],
+            cardDeck: []
+        };
+
+        // ゲーム開始
+        function startGame() {
+            console.log('ゲーム開始');
+            document.getElementById('instructions').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+        }
+
+        // チーム選択
+        function selectTeam(team) {
+            console.log('チーム選択:', team);
+            gameState.currentTeam = team;
+            gameState.cardDeck = createDeck(team);
+            gameState.usedCards = [];
+            gameState.score = 0;
+            
+            // UIの更新
+            document.getElementById('teamSelection').style.display = 'none';
+            document.getElementById('gameMain').style.display = 'block';
+            
+            const currentTeamElement = document.getElementById('currentTeam');
+            currentTeamElement.textContent = `チーム${team}`;
+            currentTeamElement.className = `current-team team-${team.toLowerCase()}`;
+            
+            updateScore();
+        }
+
+        // カードデッキ作成
+        function createDeck(team) {
+            const teamData = cardData[team];
+            let deck = [];
+            
+            // 各カテゴリーのカードを追加
+            Object.keys(teamData).forEach(category => {
+                teamData[category].forEach(card => {
+                    deck.push({
+                        ...card,
+                        category: category
+                    });
+                });
+            });
+            
+            // デッキをシャッフル
+            return shuffleArray(deck);
+        }
+
+        // 配列シャッフル
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // カードを引く
+        function drawCard() {
+            console.log('カードを引く');
+            if (gameState.cardDeck.length === 0) {
+                alert('カードがすべて終わりました！\nスコア: ' + gameState.score + '枚正解');
+                resetGame();
+                return;
+            }
+            
+            gameState.currentCard = gameState.cardDeck.pop();
+            displayCard(gameState.currentCard);
+            
+            // カードデッキを隠して現在のカードを表示
+            document.getElementById('cardDeck').style.display = 'none';
+            document.getElementById('currentCard').style.display = 'block';
+        }
+
+        // カード表示
+        function displayCard(card) {
+            const categoryElement = document.getElementById('cardCategory');
+            const wordElement = document.getElementById('cardWord');
+            const hintArea = document.getElementById('hintArea');
+            
+            // カテゴリーの表示
+            let categoryText = '';
+            let categoryClass = '';
+            
+            switch(card.category) {
+                case 'things':
+                    categoryText = 'もの';
+                    categoryClass = 'things';
+                    break;
+                case 'jobs':
+                    categoryText = '仕事';
+                    categoryClass = 'jobs';
+                    break;
+                case 'research':
+                    categoryText = '研究内容';
+                    categoryClass = 'research';
+                    break;
+            }
+            
+            categoryElement.textContent = categoryText;
+            categoryElement.className = `card-category ${categoryClass}`;
+            
+            // ルビ付きで単語を表示
+            wordElement.innerHTML = createRubyText(card.word, card.reading);
+            
+            // ヒントエリアをリセット
+            hintArea.style.display = 'none';
+            document.getElementById('hintButton').style.display = 'inline-block';
+        }
+
+        // ルビテキスト作成
+        function createRubyText(kanji, reading) {
+            if (kanji === reading || /^[ァ-ヶー]+$/.test(kanji) || /^[a-zA-Z\s\-]+$/.test(kanji)) {
+                return kanji;
+            }
+            return `<ruby>${kanji}<rt>${reading}</rt></ruby>`;
+        }
+
+        // ヒント表示
+        function showHint() {
+            const hintArea = document.getElementById('hintArea');
+            const hintButton = document.getElementById('hintButton');
+            
+            if (gameState.currentCard) {
+                hintArea.innerHTML = `
+                    <h4>ヒント</h4>
+                    <p>${gameState.currentCard.hint}</p>
+                `;
+                hintArea.style.display = 'block';
+                hintButton.style.display = 'none';
+            }
+        }
+
+        // 正解処理
+        function markCorrect() {
+            if (gameState.currentCard) {
+                gameState.score++;
+                gameState.usedCards.push(gameState.currentCard);
+                updateScore();
+                nextCard();
+            }
+        }
+
+        // スキップ処理
+        function skipCard() {
+            if (gameState.currentCard) {
+                gameState.usedCards.push(gameState.currentCard);
+                nextCard();
+            }
+        }
+
+        // 次のカードへ
+        function nextCard() {
+            gameState.currentCard = null;
+            document.getElementById('currentCard').style.display = 'none';
+            document.getElementById('cardDeck').style.display = 'flex';
+            
+            if (gameState.cardDeck.length === 0) {
+                setTimeout(() => {
+                    alert('すべてのカードが終了しました！\n最終スコア: ' + gameState.score + '枚正解\nお疲れ様でした！');
+                }, 100);
+            }
+        }
+
+        // スコア更新
+        function updateScore() {
+            document.getElementById('scoreCount').textContent = gameState.score;
+        }
+
+        // ゲームリセット
+        function resetGame() {
+            gameState = {
+                currentTeam: null,
+                currentCard: null,
+                score: 0,
+                usedCards: [],
+                cardDeck: []
+            };
+            
+            document.getElementById('gameMain').style.display = 'none';
+            document.getElementById('teamSelection').style.display = 'block';
+            document.getElementById('currentCard').style.display = 'none';
+            document.getElementById('cardDeck').style.display = 'flex';
+            
+            updateScore();
+        }
+
+        // 説明画面に戻る
+        function showInstructions() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('instructions').style.display = 'block';
+        }
+
+        // ページ読み込み時の初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScore();
+            console.log('ゲーム初期化完了');
+        });
+    </script>
+</body>
+</html>
